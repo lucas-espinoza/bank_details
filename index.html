@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Datos bancarios — Lucas Espinoza</title>
+  <meta name="color-scheme" content="dark light" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #161a22;
+      --text: #e6e7ea;
+      --muted: #a0a3ab;
+      --ring: #2a6df1;
+      --btn: #1f2530;
+      --btn-hover: #273041;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)) , var(--card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      padding: 24px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 5vw, 28px);
+      font-weight: 650;
+      letter-spacing: 0.2px;
+      text-align: center;
+    }
+    p.sut {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      font-size: 15px;
+    }
+    .lab { color: var(--muted); }
+    .val { font-weight: 550; }
+
+    .btns {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    button {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--btn);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease;
+      width: 100%;
+      max-width: 240px;
+    }
+    button:hover { background: var(--btn-hover); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(42,109,241,.45); border-color: var(--ring); }
+
+    .msg { font-size: 13px; color: var(--muted); min-height: 1.2em; text-align: center; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 18px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+    }
+    footer { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: center; }
+
+    @media (max-width: 480px) {
+      .row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" role="main">
+    <h1>Datos bancarios</h1>
+    <p class="sut">Para transferencias a <strong>Lucas Espinoza</strong>.</p>
+
+    <section class="grid" aria-label="Ficha de datos">
+      <div class="row"><div class="lab">Nombre</div><div class="val">Lucas Espinoza</div></div>
+      <div class="row"><div class="lab">RUT</div><div class="val">20.823.372-6</div></div>
+      <div class="row"><div class="lab">Banco</div><div class="val">Banco de Chile</div></div>
+      <div class="row"><div class="lab">Tipo de cuenta</div><div class="val">Cuenta Corriente</div></div>
+      <div class="row"><div class="lab">N° de cuenta</div><div class="val">00-102-08132-08</div></div>
+      <div class="row"><div class="lab">Correo</div><div class="val">lucasespinozarojas@gmail.com</div></div>
+    </section>
+
+    <div class="btns">
+      <button id="copyBtn" type="button">Copiar datos</button>
+      <span class="msg" id="status" aria-live="polite" role="status"></span>
+    </div>
+
+    <pre class="mono" aria-label="Vista previa de texto a copiar" id="preview"></pre>
+
+    <!-- <footer>Fondo gris oscuro · Diseño minimalista</footer> -->
+  </main>
+
+  <script>
+    const datos = [
+      "Lucas Espinoza",
+      "20.823.372-6",
+      "Banco de Chile",
+      "Cuenta Corriente",
+      "00-102-08132-08",
+      "lucasespinozarojas@gmail.com"
+    ].join("\n");
+
+    const preview = document.getElementById('preview');
+    preview.textContent = datos;
+
+    const btn = document.getElementById('copyBtn');
+    const status = document.getElementById('status');
+
+    async function copiar(texto) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(texto);
+        return true;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      const original = btn.textContent;
+      try {
+        const ok = await copiar(datos);
+        if (ok) {
+          btn.textContent = 'Copiado ✓';
+          status.textContent = 'Los datos se copiaron al portapapeles.';
+        } else {
+          btn.textContent = 'No se pudo copiar';
+          status.textContent = 'Copia no soportada por el navegador.';
+        }
+      } catch (err) {
+        btn.textContent = 'Error al copiar';
+        status.textContent = 'Intenta manualmente (Ctrl/Cmd + C).';
+      } finally {
+        setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 1500);
+      }
+    });
+  </script>
+</body>
+</html>
